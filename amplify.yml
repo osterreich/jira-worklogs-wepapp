@@ -1,0 +1,20 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        # Amplify exposes these to the build, while Next.js SSR reads them from
+        # its own environment file at runtime.
+        - env | grep -e '^JIRA_BASE=' -e '^JIRA_EMAIL=' -e '^JIRA_TOKEN=' >> .env.production
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
